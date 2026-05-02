@@ -1,0 +1,58 @@
+{
+    "common": {
+        "home": "الرئيسية",
+        "menu": "القائمة",
+        "cart": "السلة",
+        "profile": "الحساب",
+        "search": "بحث",
+        "loading": "جاري التحميل...",
+        "error": "حدث خطأ",
+        "success": "تم بنجاح",
+        "checkout": "الدفع",
+        "orders": "طلباتي",
+        "wishlist": "المفضلة",
+        "out_of_stock": "نفذت الكمية",
+        "total": "الإجمالي",
+        "delivery_to": "التوصيل إلى",
+        "change": "تغيير"
+    },
+    "home": {
+        "title": "مطعمنا",
+        "recentOrder": "آخر طلب",
+        "reorder": "إعادة الطلب",
+        "categories": "التصنيفات",
+        "viewAll": "عرض الكل",
+        "orderNow": "اطلب الآن"
+    },
+    "product": {
+        "addToCart": "أضف للسلة",
+        "size": "الحجم",
+        "sauces": "الصلصات",
+        "addons": "إضافات",
+        "notes": "ملاحظات للشيف"
+    },
+    "admin": {
+        "dashboard": "لوحة التحكم",
+        "catalog": "الكتالوج",
+        "products": "المنتجات",
+        "categories": "الأقسام",
+        "combos": "عروض الكومبو",
+        "sliders": "السلايدر",
+        "sales": "المبيعات",
+        "orders": "الطلبات",
+        "promoCodes": "أكواد الخصم",
+        "customers": "العملاء",
+        "users": "المستخدمين",
+        "whatsapp": "واتساب",
+        "delivery": "التوصيل",
+        "staff": "الموظفين والمناديب",
+        "config": "الإعدادات",
+        "siteSettings": "إعدادات الموقع",
+        "notifications": "الإشعارات",
+        "menuLayout": "تنسيق المنيو",
+        "logout": "تسجيل الخروج",
+        "adminPanel": "لوحة الإدارة",
+        "restaurantManager": "مدير المطعم",
+        "viewSite": "عرض الموقع"
+    }
+}

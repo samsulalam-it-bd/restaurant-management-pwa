@@ -1,0 +1,58 @@
+{
+    "common": {
+        "home": "Home",
+        "menu": "Menu",
+        "cart": "Cart",
+        "profile": "Profile",
+        "search": "Search",
+        "loading": "Loading...",
+        "error": "An error occurred",
+        "success": "Success",
+        "checkout": "Checkout",
+        "orders": "My Orders",
+        "wishlist": "Wishlist",
+        "out_of_stock": "Out of Stock",
+        "total": "Total",
+        "delivery_to": "Delivery to",
+        "change": "Change"
+    },
+    "home": {
+        "title": "Our Restaurant",
+        "recentOrder": "Recent Order",
+        "reorder": "Reorder",
+        "categories": "Categories",
+        "viewAll": "View All",
+        "orderNow": "Order Now"
+    },
+    "product": {
+        "addToCart": "Add to Cart",
+        "size": "Size",
+        "sauces": "Sauces",
+        "addons": "Add-ons",
+        "notes": "Chef Notes"
+    },
+    "admin": {
+        "dashboard": "Dashboard",
+        "catalog": "Catalog",
+        "products": "Products",
+        "categories": "Categories",
+        "combos": "Combos",
+        "sliders": "Sliders",
+        "sales": "Sales",
+        "orders": "Orders",
+        "promoCodes": "Promo Codes",
+        "customers": "Customers",
+        "users": "Users",
+        "whatsapp": "WhatsApp",
+        "delivery": "Delivery",
+        "staff": "Staff & Riders",
+        "config": "Config",
+        "siteSettings": "Site Settings",
+        "notifications": "Notifications",
+        "menuLayout": "Menu Layout",
+        "logout": "Logout",
+        "adminPanel": "Admin Panel",
+        "restaurantManager": "Restaurant Manager",
+        "viewSite": "View Site"
+    }
+}

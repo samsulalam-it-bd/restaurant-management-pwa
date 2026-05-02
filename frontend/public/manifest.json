@@ -1,0 +1,43 @@
+{
+    "name": "مطعمنا - أشهى الوجبات",
+    "short_name": "مطعمنا",
+    "description": "اطلب أشهى الوجبات من مطعمنا مباشرة على جوالك",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#f9fafb",
+    "theme_color": "#16a34a",
+    "orientation": "portrait-primary",
+    "lang": "ar",
+    "dir": "rtl",
+    "categories": ["food", "shopping"],
+    "shortcuts": [
+        {
+            "name": "القائمة",
+            "short_name": "القائمة",
+            "description": "تصفح قائمة الطعام",
+            "url": "/",
+            "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "سلة الطلبات",
+            "short_name": "السلة",
+            "description": "اعرض سلة طلباتك",
+            "url": "/checkout",
+            "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+        }
+    ],
+    "icons": [
+        {
+            "src": "/pwa-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/pwa-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
