@@ -144,10 +144,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { Chart, registerables } from 'chart.js'
 import { useAppData } from '@/composables/useAppData'
-
 Chart.register(...registerables)
 
 const { orders, products, categories, staff, users, loaded, loadData } = useAppData()
@@ -156,26 +155,36 @@ const salesChart = ref(null)
 const pieChart = ref(null)
 let salesChartInstance = null
 let pieChartInstance = null
-let refreshInterval = null
 
 const dateFilters = [
   { label: 'Today', value: 'today' },
   { label: '7 Days', value: '7days' },
   { label: '30 Days', value: '30days' },
 ]
-const dateFilter = ref('7days')
+const dateFilter = ref('today') // ✅ BUG-02 FIX: Default to today so admin sees current data immediately
 
-// ── Computed filtered orders (reactive!) ──
+// ✅ BUG-02 FIX: Robust date comparison using local date string (avoids timezone issues)
+const isSameDay = (dateStr, targetDate = new Date()) => {
+  if (!dateStr) return false
+  const d = new Date(dateStr)
+  return (
+    d.getFullYear() === targetDate.getFullYear() &&
+    d.getMonth() === targetDate.getMonth() &&
+    d.getDate() === targetDate.getDate()
+  )
+}
+
+// ✅ BUG-02 FIX: Use isSameDay for reliable Today filtering
 const filteredOrders = computed(() => {
   const now = Date.now()
   const all = orders.value || []
-  if (dateFilter.value === 'today') return all.filter(o => new Date(o.created_at).toDateString() === new Date().toDateString())
-  if (dateFilter.value === '7days') return all.filter(o => now - new Date(o.created_at) < 7 * 86400000)
-  return all.filter(o => now - new Date(o.created_at) < 30 * 86400000)
+  if (dateFilter.value === 'today') return all.filter(o => isSameDay(o.created_at))
+  if (dateFilter.value === '7days') return all.filter(o => now - new Date(o.created_at).getTime() < 7 * 86400000)
+  return all.filter(o => now - new Date(o.created_at).getTime() < 30 * 86400000)
 })
 
 const todayOrdersList = computed(() =>
-  (orders.value || []).filter(o => new Date(o.created_at).toDateString() === new Date().toDateString())
+  (orders.value || []).filter(o => isSameDay(o.created_at))
 )
 
 // ── Quick Stats (fully reactive computed) ──
@@ -243,13 +252,14 @@ const topProducts = computed(() => {
 
 const liveStats = computed(() => {
   const all = orders.value || []
-  const today = new Date().toDateString()
-  const todayDelivered = all.filter(o => o.status === 'delivered' && new Date(o.created_at).toDateString() === today)
   return {
     activeOrders: all.filter(o => ['pending', 'confirmed', 'preparing', 'ready', 'out_for_delivery'].includes(o.status)).length,
-    todayOrders: all.filter(o => new Date(o.created_at).toDateString() === today).length,
+    todayOrders: all.filter(o => isSameDay(o.created_at)).length,
     onlineRiders: (staff.value || []).filter(s => s.role === 'delivery' && s.is_active).length,
-    todayRevenue: todayDelivered.reduce((s, o) => s + (parseFloat(o.total_amount) || 0), 0),
+    // ✅ BUG-02 FIX: Count all today's delivered orders for revenue, not just the filtered view
+    todayRevenue: all
+      .filter(o => o.status === 'delivered' && isSameDay(o.created_at))
+      .reduce((s, o) => s + (parseFloat(o.total_amount) || 0), 0),
   }
 })
 
@@ -367,28 +377,23 @@ const buildCharts = () => {
 }
 
 // Rebuild charts whenever data or filter changes
-watch([dateFilter, loaded, () => orders.value.length], async () => {
+watch([dateFilter, loaded, () => (orders.value || []).length], async () => {
   if (loaded.value) {
-    await new Promise(r => setTimeout(r, 50)) // allow DOM to render
+    await nextTick()
     buildCharts()
   }
 }, { immediate: false })
 
 onMounted(async () => {
   // Force refresh data when Dashboard mounts
-  await loadData()
-  await new Promise(r => setTimeout(r, 200))
+  await loadData(true)
+  await nextTick()
   buildCharts()
-
-  // Auto-refresh every 60 seconds
-  refreshInterval = setInterval(() => {
-    loadData()
-  }, 60000)
+  // ✅ BUG-02 FIX: No local interval needed — useAppData already polls every 15 seconds
 })
 
 onUnmounted(() => {
   salesChartInstance?.destroy()
   pieChartInstance?.destroy()
-  if (refreshInterval) clearInterval(refreshInterval)
 })
 </script>

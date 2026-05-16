@@ -14,7 +14,11 @@
         "out_of_stock": "Out of Stock",
         "total": "Total",
         "delivery_to": "Delivery to",
-        "change": "Change"
+        "change": "Change",
+        "categories": "Categories",
+        "items": "items",
+        "search_results": "Search Results",
+        "all_items": "All Items"
     },
     "home": {
         "title": "Our Restaurant",
@@ -53,6 +57,12 @@
         "logout": "Logout",
         "adminPanel": "Admin Panel",
         "restaurantManager": "Restaurant Manager",
-        "viewSite": "View Site"
+        "viewSite": "View Site",
+        "markAllRead": "Mark all as read",
+        "clearHistory": "Clear all history",
+        "noNotifications": "No notifications yet",
+        "draftFound": "Found an unsaved draft! Restore it?",
+        "restore": "Restore",
+        "discard": "Discard"
     }
 }

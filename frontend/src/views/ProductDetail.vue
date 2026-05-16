@@ -1,5 +1,15 @@
 <template>
-  <div class="min-h-screen bg-gray-50 pb-44 pt-16" dir="rtl">
+  <!-- ✅ Loading / Not Found Fallback -->
+  <div v-if="!product" class="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-10 text-center">
+    <div class="text-6xl mb-4">🍽️</div>
+    <h2 class="text-xl font-bold text-gray-700 mb-2">Product not found</h2>
+    <p class="text-sm text-gray-400 mb-6">The product may have been removed or hasn't loaded yet.</p>
+    <button @click="$router.back()" class="bg-green-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-700 transition">
+      ← Go Back
+    </button>
+  </div>
+
+  <div v-else class="min-h-screen bg-gray-50 pb-44 pt-16">
     
     <header class="fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between bg-gradient-to-b from-black/40 to-transparent">
       <button @click="$router.back()" class="w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition active:scale-95">
@@ -28,10 +38,10 @@
         </div>
 
         <!-- Image Slides -->
-        <div v-for="(img, idx) in product.images" :key="idx" 
+        <div v-for="(img, idx) in product?.images || []" :key="idx" 
              @click="openImageViewer(idx)"
              class="snap-center shrink-0 w-full h-full relative cursor-pointer group">
-          <img :src="img" :alt="product?.name_ar" class="w-full h-full object-cover transition-transform group-hover:scale-105" loading="lazy">
+          <img :src="img" :alt="product?.name" class="w-full h-full object-cover transition-transform group-hover:scale-105" loading="lazy">
           <div class="absolute top-4 left-4 bg-black/50 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm font-medium">
             {{ product?.video_url ? idx + 2 : idx + 1 }} / {{ (product?.images?.length || 0) + (product?.video_url ? 1 : 0) }}
           </div>
@@ -53,7 +63,7 @@
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
         <div class="relative max-w-4xl w-full">
-          <img :src="product?.images[viewerIndex]" :alt="product?.name_ar" class="w-full max-h-[80vh] object-contain rounded-lg shadow-2xl">
+          <img :src="product?.images[viewerIndex]" :alt="product?.name" class="w-full max-h-[80vh] object-contain rounded-lg shadow-2xl">
           <div class="flex justify-between items-center mt-4">
             <button @click.stop="prevImage" class="w-10 h-10 bg-white/20 text-white rounded-full flex items-center justify-center hover:bg-white/30 transition">
               <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -69,7 +79,7 @@
 
     <section v-if="product" class="bg-white rounded-t-3xl -mt-6 relative px-5 py-6 shadow-sm z-10">
       <div class="flex justify-between items-start mb-3 gap-2">
-        <h1 class="text-xl font-bold text-gray-800 leading-tight flex-1">{{ product?.name_ar }}</h1>
+        <h1 class="text-xl font-bold text-gray-800 leading-tight flex-1">{{ product?.name }}</h1>
         
         <div class="flex items-center gap-2 shrink-0">
           <button @click="toggleWishlist" 
@@ -89,40 +99,40 @@
         </div>
       </div>
       
-      <p class="text-gray-500 text-sm leading-relaxed mb-4">{{ product?.description_ar || product?.description_en || 'لا يوجد وصف.' }}</p>
+      <p class="text-gray-500 text-sm leading-relaxed mb-4">{{ product?.description }}</p>
       <div class="flex gap-5 text-sm text-gray-600 flex-wrap">
         <div class="flex items-center gap-1.5">
           <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>{{ product?.prep_time || '20' }} دقيقة تحضير</span>
+          <span>{{ product?.prep_time || '20' }} {{ currentLang === 'ar' ? 'دقيقة تحضير' : 'min prep' }}</span>
         </div>
         <div class="flex items-center gap-1.5">
           <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
-          <span>{{ product?.calories || '450' }} سعرة حرارية</span>
+          <span>{{ product?.calories || '450' }} {{ currentLang === 'ar' ? 'سعرة حرارية' : 'kcal' }}</span>
         </div>
       </div>
     </section>
 
     <section class="px-5 py-5 space-y-6">
       <div>
-        <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><span class="w-1 h-5 bg-green-600 rounded-full"></span> اختر الحجم</h3>
+        <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><span class="w-1 h-5 bg-green-600 rounded-full"></span> {{ currentLang === 'ar' ? 'اختر الحجم' : 'Choose Size' }}</h3>
         <div class="grid grid-cols-3 gap-3">
           <button v-for="(size, index) in product?.sizes || []" :key="index" @click="selectedSize = index"
                   :class="selectedSize === index ? 'bg-green-600 text-white border-green-600 shadow-md scale-[1.02]' : 'bg-white text-gray-600 border-gray-200 hover:border-green-400'"
                   class="py-3.5 px-2 rounded-xl border-2 transition-all text-center active:scale-95">
-            <div class="font-bold text-sm">{{ size.name_ar || size.name_en }}</div>
+            <div class="font-bold text-sm">{{ size.name_en && currentLang === 'en' ? size.name_en : size.name_ar }}</div>
             <div class="text-xs mt-1 opacity-90">{{ (size.price_modifier || size.extra_price) > 0 ? `+${size.price_modifier || size.extra_price}` : 'بدون زيادة' }} ر.س</div>
           </button>
         </div>
       </div>
 
       <div>
-        <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><span class="w-1 h-5 bg-orange-500 rounded-full"></span> إضافات مقترحة</h3>
+        <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><span class="w-1 h-5 bg-orange-500 rounded-full"></span> {{ currentLang === 'ar' ? 'إضافات مقترحة' : 'Suggested Add-ons' }}</h3>
         <div class="space-y-2.5">
           <label v-for="(addon, index) in product?.addons || []" :key="index"
                  class="flex items-center justify-between p-3.5 bg-white border border-gray-100 rounded-xl cursor-pointer hover:border-green-300 hover:shadow-sm transition-all active:scale-[0.98]">
             <div class="flex items-center gap-3">
               <input type="checkbox" :value="index" v-model="selectedAddons" class="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500 focus:ring-offset-0">
-              <span class="text-sm font-medium text-gray-700">{{ addon.name_ar || addon.name_en }}</span>
+              <span class="text-sm font-medium text-gray-700">{{ addon.name_en && currentLang === 'en' ? addon.name_en : addon.name_ar }}</span>
             </div>
             <span class="text-xs font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+{{ addon.price_modifier || addon.extra_price }} ر.س</span>
           </label>
@@ -130,24 +140,33 @@
       </div>
 
       <div>
-        <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><span class="w-1 h-5 bg-blue-500 rounded-full"></span> ملاحظات للشيف</h3>
+        <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><span class="w-1 h-5 bg-blue-500 rounded-full"></span> {{ currentLang === 'ar' ? 'ملاحظات للشيف' : 'Chef Notes' }}</h3>
         <textarea v-model="specialNotes" rows="3" class="w-full p-4 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none transition" placeholder="مثال: بدون بصل، صوص إضافي، إلخ..."></textarea>
       </div>
 
-      <div class="mt-4 mb-2">
+      <!-- Dynamic Suggestions Section -->
+      <div v-if="suggestedDrinks.length > 0 || suggestedProducts.length > 0" class="mt-4 mb-2">
         <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
-          <span class="w-1 h-5 bg-purple-500 rounded-full"></span> مشروبات مقترحة
+          <span class="w-1 h-5 bg-purple-500 rounded-full"></span> {{ currentLang === 'ar' ? 'مشروبات وعروض مقترحة' : 'Suggested Drinks & Offers' }}
         </h3>
         <div class="flex overflow-x-auto gap-3 pb-4 pt-2 scrollbar-hide snap-x snap-mandatory">
-          <div v-for="item in suggestedDrinks" :key="item.id" class="snap-center shrink-0 w-28 group">
+          <div v-for="item in [...suggestedDrinks, ...suggestedProducts]" :key="item.id" class="snap-center shrink-0 w-28 group">
             <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 
                         group-hover:shadow-lg group-hover:border-green-200 group-hover:-translate-y-1 
-                        transition-all duration-300 ease-out flex flex-col items-center text-center relative">
-              <div class="w-14 h-14 rounded-full bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center text-2xl mb-2 group-hover:from-green-50 group-hover:to-emerald-50 transition-all duration-300">
-                {{ item.emoji }}
+                        transition-all duration-300 ease-out flex flex-col items-center text-center relative h-full">
+              
+              <div class="w-14 h-14 rounded-full bg-gray-50 flex items-center justify-center overflow-hidden mb-2 border border-gray-100">
+                <img v-if="item.primary_image || item.images?.[0]" :src="item.primary_image || item.images[0]" class="w-full h-full object-cover">
+                <span v-else class="text-2xl">🍽️</span>
               </div>
-              <span class="text-xs font-medium text-gray-700 line-clamp-1 mb-1 px-1">{{ item.name_ar }}</span>
-              <span class="text-sm font-bold text-green-600 mb-2">{{ item.price }} <span class="text-[10px]">ر.س</span></span>
+
+              <span class="text-[10px] font-bold text-gray-800 line-clamp-1 mb-1 px-1">
+                {{ currentLang === 'ar' ? item.name_ar : item.name_en }}
+              </span>
+              <span class="text-xs font-black text-green-600 mb-2">
+                {{ item.sale_price || item.regular_price }} <span class="text-[8px]">ر.স</span>
+              </span>
+              
               <button @click.stop="addSuggestedItem(item)" 
                       class="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center shadow-md 
                              hover:bg-green-700 hover:shadow-lg hover:scale-105 active:scale-95 transition-all absolute -bottom-2 left-1/2 -translate-x-1/2">
@@ -186,8 +205,8 @@
           <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-700"></div>
           
           <div class="flex flex-col items-start leading-tight relative z-10">
-            <span class="text-[9px] opacity-80 font-medium tracking-wide">اطلب الآن</span>
-            <span class="text-lg font-bold transition-all duration-300">{{ totalPrice }} <span class="text-[10px] font-medium opacity-90">ر.س</span></span>
+            <span class="text-[9px] opacity-80 font-medium tracking-wide">{{ t('checkout') }}</span>
+            <span class="text-lg font-bold transition-all duration-300">{{ totalPrice }} <span class="text-[10px] font-medium opacity-90">{{ currentLang === 'ar' ? 'ر.س' : 'SAR' }}</span></span>
           </div>
           
           <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center relative z-10">
@@ -202,25 +221,30 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useAppData } from '@/composables/useAppData'
+import { useLanguage } from '@/composables/useLanguage'
 
 const route = useRoute()
 const router = useRouter()
 const cart = useCartStore()
-const { products } = useAppData()
+const { products, settings } = useAppData()
+const { t, currentLang } = useLanguage()
 
-const product = computed(() => products.value.find(p => p.id === Number(route.params.id)) || products.value[0])
+// ✅ Find product by ID only — no fallback to products[0]
+const product = computed(() => products.value.find(p => p.id === Number(route.params.id)) || null)
 
-const suggestedDrinks = ref([
-  { id: 'd1', name_ar: 'بيبسي كبير', price: 5, emoji: '🥤' },
-  { id: 'd2', name_ar: 'موهيتو فراولة', price: 8, emoji: '🍓' },
-  { id: 'd3', name_ar: 'عصير برتقال', price: 7, emoji: '🍊' },
-  { id: 'd4', name_ar: 'ماء معدني', price: 2, emoji: '💧' },
-  { id: 'd5', name_ar: 'شاي مثلج', price: 4, emoji: '🧊' },
-])
+const suggestedDrinks = computed(() => {
+  if (!product.value?.suggested_drinks || !Array.isArray(product.value.suggested_drinks)) return []
+  return products.value.filter(p => product.value.suggested_drinks.includes(p.category_id))
+})
+
+const suggestedProducts = computed(() => {
+  if (!product.value?.suggested_products || !Array.isArray(product.value.suggested_products)) return []
+  return products.value.filter(p => product.value.suggested_products.includes(p.id))
+})
 
 const selectedSize = ref(0)
 const selectedAddons = ref([])
@@ -234,7 +258,7 @@ const viewerIndex = ref(0)
 // ✅ SEO & Metadata
 watch(() => product.value, (newProd) => {
   if (newProd) {
-    document.title = `${newProd.name_ar || newProd.name_en} | Restaurant App`
+    document.title = `${newProd.name_ar || newProd.name_en || newProd.name} | ${settings.value?.site_name || 'Restaurant App'}`
     const metaDesc = document.querySelector('meta[name="description"]')
     if (metaDesc) metaDesc.setAttribute('content', newProd.description_ar || newProd.description_en || 'أفضل الوجبات في مطعمنا')
   }
@@ -243,7 +267,8 @@ watch(() => product.value, (newProd) => {
 // ✅ Video Helper
 const getYoutubeId = (url) => {
   if (!url) return null
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/
+  // Supports watch?v=, .be/, embed/, and shorts/
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/
   const match = url.match(regExp)
   return (match && match[2].length === 11) ? match[2] : null
 }
@@ -309,10 +334,8 @@ const totalPrice = computed(() => {
   return total.toFixed(2)
 })
 
-// Watch for debugging
-watch([selectedSize, selectedAddons, quantity], () => {
-  console.log('💰 Price updated:', totalPrice.value)
-}, { deep: true })
+// ✅ MED-10 FIX: Removed console.log from production — no information disclosure
+// Price updates are reactive via computed, no watch needed
 
 const handleGalleryScroll = () => {
   if (!galleryRef.value) return
@@ -347,11 +370,13 @@ const nextImage = () => {
 
 const addSuggestedItem = (item) => {
   cart.addItem({
-    id: `${item.id}-${Date.now()}`,
-    name: item.name_ar,
-    price: item.price,
-    image: null,
-    quantity: 1
+    id: item.id, // ✅ MED-11 FIX: Use stable product ID for proper cart deduplication
+    productId: item.id,
+    name: currentLang.value === 'ar' ? item.name_ar : item.name_en,
+    price: parseFloat(item.sale_price || item.regular_price),
+    image: (item.images && item.images.length > 0) ? item.images[0] : (item.primary_image || null),
+    quantity: 1,
+    type: 'product'
   })
   if (navigator.vibrate) navigator.vibrate(20)
 }
@@ -365,13 +390,14 @@ const addItemToStore = () => {
   cart.addItem({
     id: cartId,
     productId: product.value.id,
-    name: product.value.name_ar || product.value.name_en,
+    name: product.value.name,
     price: unitPrice,
-    image: (product.value.images && product.value.images.length > 0) ? product.value.images[0] : null,
+    image: (product.value.images && product.value.images.length > 0) ? product.value.images[0] : (product.value.primary_image || null),
     quantity: quantity.value,
     size: product.value.sizes && product.value.sizes[selectedSize.value] ? (product.value.sizes[selectedSize.value].name_ar || product.value.sizes[selectedSize.value].name_en) : null,
     addons: selectedAddons.value.map(index => product.value.addons && product.value.addons[index] ? (product.value.addons[index].name_ar || product.value.addons[index].name_en) : null).filter(Boolean),
-    notes: specialNotes.value
+    notes: specialNotes.value,
+    type: 'product'
   })
 }
 
@@ -388,11 +414,13 @@ const handleCheckout = () => {
 }
 
 // ✅ Load wishlist status on mount
-onMounted(() => {
-  const saved = JSON.parse(localStorage.getItem('wishlist_items') || '[]')
-  isInWishlist.value = saved.some(i => i.id === product.value.id)
-  console.log('🍔 Product Detail Loaded | Wishlist:', isInWishlist.value)
-})
+// ✅ Watch product load and check wishlist status safely
+watch(product, (newProd) => {
+  if (newProd) {
+    const saved = JSON.parse(localStorage.getItem('wishlist_items') || '[]')
+    isInWishlist.value = saved.some(i => i.id === newProd.id)
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>

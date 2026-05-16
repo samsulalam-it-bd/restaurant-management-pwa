@@ -214,12 +214,12 @@ onMounted(async () => {
     shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png'
   })
 
-  const restaurantCoords = [24.7200, 46.6800]
-  const customerCoords = [24.7100, 46.6700]
+  const restaurantCoords = [settings.value.restaurant_lat || 24.7200, settings.value.restaurant_lng || 46.6800]
+  const customerCoords = [currentOrder.lat || 24.7100, currentOrder.lng || 46.6700]
 
   map = L.map('tracking-map', {
     center: [(restaurantCoords[0] + customerCoords[0]) / 2, (restaurantCoords[1] + customerCoords[1]) / 2],
-    zoom: 14,
+    zoom: 13,
     zoomControl: false
   })
 

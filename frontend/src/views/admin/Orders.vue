@@ -2,9 +2,16 @@
   <div class="space-y-6">
     <!-- Header -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-800">Orders Management</h1>
-        <p class="text-sm text-gray-500 mt-1">Real-time order tracking and management</p>
+      <div class="flex items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800">Orders Management</h1>
+          <p class="text-sm text-gray-500 mt-1">Real-time order tracking and management</p>
+        </div>
+        <button @click="refreshData" :disabled="isRefreshing" 
+                class="p-2 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition active:scale-95 disabled:opacity-50 group">
+          <svg class="w-5 h-5 text-gray-600 group-hover:text-green-600" :class="{ 'animate-spin': isRefreshing }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
       </div>
       <div class="flex gap-2 flex-wrap">
         <button v-for="d in dateFilters" :key="d.value" @click="dateFilter = d.value"
@@ -162,17 +169,47 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useAppData } from '@/composables/useAppData'
 import { printOrderReceipt } from '@/utils/receiptGenerator'
 
-const { orders, updateOrder, staff, settings } = useAppData()
+const { orders, updateOrder, staff, settings, loadData } = useAppData()
+
+const isRefreshing = ref(false)
+const refreshData = async () => {
+  isRefreshing.value = true
+  await loadData(true)
+  isRefreshing.value = false
+}
+
+// 🔊 Sound Notification for New Orders
+const playNotificationSound = () => {
+  const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3')
+  audio.play().catch(e => console.log('Sound blocked by browser'))
+}
+
+watch(() => orders.value.length, (newCount, oldCount) => {
+  if (newCount > oldCount && oldCount !== 0) {
+    playNotificationSound()
+    // Optional: browser notification
+    if (Notification.permission === 'granted') {
+      new Notification('New Order! 🍔', { body: `You have a new order in the queue.` })
+    }
+  }
+})
+
+onMounted(() => {
+  if (Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+    Notification.requestPermission()
+  }
+})
 
 const printReceipt = (order) => {
   printOrderReceipt(order, settings.value)
 }
 
-const riders = computed(() => staff.value.filter(s => s.role === 'Rider' || s.role === 'delivery'))
+// ✅ LOW-07 FIX: Include lowercase 'rider' since StaffController now enforces lowercase roles
+const riders = computed(() => staff.value.filter(s => ['rider', 'Rider', 'delivery'].includes(s.role)))
 const getRiderName = (id) => staff.value.find(s => s.id === id)?.name || '—'
 
 const allStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled']
@@ -189,21 +226,26 @@ const detailOrder = ref(null)
 const actionOrder = ref(null)
 const selectedRider = ref(null)
 
-const orderStats = computed(() => [
-  { label: 'Total', value: filteredOrders.value.length, color: 'text-gray-800' },
-  { label: 'New', value: orders.value.filter(o => o.status === 'pending').length, color: 'text-red-600' },
-  { label: 'Preparing', value: orders.value.filter(o => o.status === 'preparing').length, color: 'text-blue-600' },
-  { label: 'Out for Del.', value: orders.value.filter(o => o.status === 'out_for_delivery').length, color: 'text-orange-600' },
-  { label: 'Delivered', value: orders.value.filter(o => o.status === 'delivered').length, color: 'text-green-600' },
-  { label: 'Cancelled', value: orders.value.filter(o => o.status === 'cancelled').length, color: 'text-gray-400' },
-])
-
-const filteredOrders = computed(() => {
+const dateFilteredOrders = computed(() => {
   let r = [...orders.value]
   const now = Date.now()
   if (dateFilter.value === 'today') r = r.filter(o => new Date(o.created_at).toDateString() === new Date().toDateString())
   else if (dateFilter.value === '7days') r = r.filter(o => now - new Date(o.created_at) < 7 * 86400000)
   else if (dateFilter.value === '30days') r = r.filter(o => now - new Date(o.created_at) < 30 * 86400000)
+  return r
+})
+
+const orderStats = computed(() => [
+  { label: 'Total', value: dateFilteredOrders.value.length, color: 'text-gray-800' },
+  { label: 'New', value: dateFilteredOrders.value.filter(o => o.status === 'pending').length, color: 'text-red-600' },
+  { label: 'Preparing', value: dateFilteredOrders.value.filter(o => o.status === 'preparing').length, color: 'text-blue-600' },
+  { label: 'Out for Del.', value: dateFilteredOrders.value.filter(o => o.status === 'out_for_delivery').length, color: 'text-orange-600' },
+  { label: 'Delivered', value: dateFilteredOrders.value.filter(o => o.status === 'delivered').length, color: 'text-green-600' },
+  { label: 'Cancelled', value: dateFilteredOrders.value.filter(o => o.status === 'cancelled').length, color: 'text-gray-400' },
+])
+
+const filteredOrders = computed(() => {
+  let r = [...dateFilteredOrders.value]
   if (statusFilter.value !== 'all') r = r.filter(o => o.status === statusFilter.value)
   if (searchPhone.value.trim()) {
     const q = searchPhone.value.toLowerCase()

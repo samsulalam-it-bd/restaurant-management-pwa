@@ -23,32 +23,24 @@ class ProductSeeder extends Seeder
             'servings' => '1-2 persons',
             'spice_level' => 2,
             'is_featured' => true,
-        ]);
-
-        // Sizes
-        $shawarma->sizes()->createMany([
-            ['name_ar' => 'صغير', 'name_en' => 'Small', 'price_modifier' => 0, 'servings' => '1 person', 'calories' => 520, 'is_default' => true, 'sort_order' => 1],
-            ['name_ar' => 'كبير', 'name_en' => 'Large', 'price_modifier' => 10.00, 'servings' => '2-3 persons', 'calories' => 980, 'sort_order' => 2],
-        ]);
-
-        // Sauces
-        $shawarma->modifiers()->createMany([
-            ['type' => 'sauce', 'name_ar' => 'ثوم', 'name_en' => 'Garlic', 'price_modifier' => 0, 'allow_multiple' => true, 'max_selection' => 3, 'sort_order' => 1],
-            ['type' => 'sauce', 'name_ar' => 'حار', 'name_en' => 'Chili', 'price_modifier' => 0, 'allow_multiple' => true, 'max_selection' => 3, 'sort_order' => 2],
-            ['type' => 'sauce', 'name_ar' => 'مايونيز', 'name_en' => 'Mayo', 'price_modifier' => 2.00, 'allow_multiple' => true, 'max_selection' => 3, 'sort_order' => 3],
-        ]);
-
-        // Add-ons
-        $shawarma->modifiers()->createMany([
-            ['type' => 'addon', 'name_ar' => 'جبن إضافي', 'name_en' => 'Extra Cheese', 'price_modifier' => 5.00, 'allow_multiple' => true, 'sort_order' => 1],
-            ['type' => 'addon', 'name_ar' => 'بطاطس', 'name_en' => 'French Fries', 'price_modifier' => 6.00, 'allow_multiple' => true, 'sort_order' => 2],
-        ]);
-
-        // Temperature
-        $shawarma->modifiers()->createMany([
-            ['type' => 'temperature', 'name_ar' => 'حار جداً', 'name_en' => 'Extra Hot', 'price_modifier' => 0, 'sort_order' => 1],
-            ['type' => 'temperature', 'name_ar' => 'عادي', 'name_en' => 'Normal', 'price_modifier' => 0, 'sort_order' => 2],
-            ['type' => 'temperature', 'name_ar' => 'خفيف', 'name_en' => 'Mild', 'price_modifier' => 0, 'sort_order' => 3],
+            
+            // ✅ Sizes JSON Array
+            'sizes' => [
+                ['name_ar' => 'صغير', 'name_en' => 'Small', 'price_modifier' => 0, 'servings' => '1 person', 'calories' => 520, 'is_default' => true, 'sort_order' => 1],
+                ['name_ar' => 'كبير', 'name_en' => 'Large', 'price_modifier' => 10.00, 'servings' => '2-3 persons', 'calories' => 980, 'sort_order' => 2],
+            ],
+            
+            // ✅ Addons & Modifiers JSON Array (Sauces & Add-ons combined)
+            'addons' => [
+                ['type' => 'sauce', 'name_ar' => 'ثوم', 'name_en' => 'Garlic', 'price_modifier' => 0, 'allow_multiple' => true, 'max_selection' => 3, 'sort_order' => 1],
+                ['type' => 'sauce', 'name_ar' => 'حار', 'name_en' => 'Chili', 'price_modifier' => 0, 'allow_multiple' => true, 'max_selection' => 3, 'sort_order' => 2],
+                ['type' => 'sauce', 'name_ar' => 'مايونيز', 'name_en' => 'Mayo', 'price_modifier' => 2.00, 'allow_multiple' => true, 'max_selection' => 3, 'sort_order' => 3],
+                ['type' => 'addon', 'name_ar' => 'جبن إضافي', 'name_en' => 'Extra Cheese', 'price_modifier' => 5.00, 'allow_multiple' => true, 'sort_order' => 4],
+                ['type' => 'addon', 'name_ar' => 'بطاطس', 'name_en' => 'French Fries', 'price_modifier' => 6.00, 'allow_multiple' => true, 'sort_order' => 5],
+                ['type' => 'temperature', 'name_ar' => 'حار جداً', 'name_en' => 'Extra Hot', 'price_modifier' => 0, 'sort_order' => 6],
+                ['type' => 'temperature', 'name_ar' => 'عادي', 'name_en' => 'Normal', 'price_modifier' => 0, 'sort_order' => 7],
+                ['type' => 'temperature', 'name_ar' => 'خفيف', 'name_en' => 'Mild', 'price_modifier' => 0, 'sort_order' => 8],
+            ]
         ]);
 
         // ২. Chicken Burger (Category ID: 2)
@@ -65,16 +57,18 @@ class ProductSeeder extends Seeder
             'servings' => '1 person',
             'spice_level' => 1,
             'is_featured' => true,
-        ]);
-
-        $burger->sizes()->createMany([
-            ['name_ar' => 'عادي', 'name_en' => 'Regular', 'price_modifier' => 0, 'is_default' => true],
-            ['name_ar' => 'دبل', 'name_en' => 'Double', 'price_modifier' => 12.00],
-        ]);
-
-        $burger->modifiers()->createMany([
-            ['type' => 'addon', 'name_ar' => 'بيكون', 'name_en' => 'Bacon', 'price_modifier' => 5.00, 'allow_multiple' => true],
-            ['type' => 'addon', 'name_ar' => 'جبن شيدر', 'name_en' => 'Cheddar Cheese', 'price_modifier' => 4.00, 'allow_multiple' => true],
+            
+            // ✅ Sizes JSON Array
+            'sizes' => [
+                ['name_ar' => 'عادي', 'name_en' => 'Regular', 'price_modifier' => 0, 'is_default' => true],
+                ['name_ar' => 'دبل', 'name_en' => 'Double', 'price_modifier' => 12.00],
+            ],
+            
+            // ✅ Addons JSON Array
+            'addons' => [
+                ['type' => 'addon', 'name_ar' => 'بيكون', 'name_en' => 'Bacon', 'price_modifier' => 5.00, 'allow_multiple' => true],
+                ['type' => 'addon', 'name_ar' => 'جبن شيدر', 'name_en' => 'Cheddar Cheese', 'price_modifier' => 4.00, 'allow_multiple' => true],
+            ]
         ]);
 
         // ৩. Pepperoni Pizza (Category ID: 3)
@@ -91,17 +85,19 @@ class ProductSeeder extends Seeder
             'servings' => '2-3 persons',
             'spice_level' => 2,
             'is_featured' => true,
-        ]);
-
-        $pizza->sizes()->createMany([
-            ['name_ar' => 'متوسط', 'name_en' => 'Medium', 'price_modifier' => 0, 'is_default' => true],
-            ['name_ar' => 'كبير', 'name_en' => 'Large', 'price_modifier' => 15.00],
-            ['name_ar' => 'عائلي', 'name_en' => 'Family', 'price_modifier' => 25.00],
-        ]);
-
-        $pizza->modifiers()->createMany([
-            ['type' => 'addon', 'name_ar' => 'زيتون', 'name_en' => 'Olives', 'price_modifier' => 3.00, 'allow_multiple' => true],
-            ['type' => 'addon', 'name_ar' => 'فطر', 'name_en' => 'Mushrooms', 'price_modifier' => 4.00, 'allow_multiple' => true],
+            
+            // ✅ Sizes JSON Array
+            'sizes' => [
+                ['name_ar' => 'متوسط', 'name_en' => 'Medium', 'price_modifier' => 0, 'is_default' => true],
+                ['name_ar' => 'كبير', 'name_en' => 'Large', 'price_modifier' => 15.00],
+                ['name_ar' => 'عائلي', 'name_en' => 'Family', 'price_modifier' => 25.00],
+            ],
+            
+            // ✅ Addons JSON Array
+            'addons' => [
+                ['type' => 'addon', 'name_ar' => 'زيتون', 'name_en' => 'Olives', 'price_modifier' => 3.00, 'allow_multiple' => true],
+                ['type' => 'addon', 'name_ar' => 'فطر', 'name_en' => 'Mushrooms', 'price_modifier' => 4.00, 'allow_multiple' => true],
+            ]
         ]);
 
         // ৪. French Fries (Category ID: 4)
@@ -113,6 +109,8 @@ class ProductSeeder extends Seeder
             'calories' => 320,
             'prep_time_minutes' => 8,
             'servings' => '1 person',
+            'sizes' => [], // Default empty array
+            'addons' => [] // Default empty array
         ]);
 
         // ৫. Fresh Orange Juice (Category ID: 5)
@@ -124,6 +122,8 @@ class ProductSeeder extends Seeder
             'calories' => 110,
             'prep_time_minutes' => 5,
             'servings' => '1 person',
+            'sizes' => [], // Default empty array
+            'addons' => [] // Default empty array
         ]);
     }
 }

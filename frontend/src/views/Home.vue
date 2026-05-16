@@ -9,8 +9,9 @@
       
       <div class="flex items-center justify-center py-3 px-4">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-700 rounded-2xl flex items-center justify-center shadow-lg">
-            <span class="text-2xl">🍽️</span>
+          <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg overflow-hidden border border-gray-100">
+            <img v-if="settings.logo" :src="settings.logo" class="w-full h-full object-contain" alt="Logo">
+            <span v-else class="text-2xl">🍽️</span>
           </div>
           <div class="text-center">
             <h1 class="text-lg font-bold text-gray-800 leading-tight">{{ settings.site_name || t('home') }}</h1>
@@ -62,6 +63,13 @@
           </div>
         </div>
       </Transition>
+      
+      <!-- Store Closed Banner -->
+      <div v-if="settings.store_status === 'closed'" 
+           class="bg-red-600 text-white text-center py-2 text-xs font-bold px-4 flex items-center justify-center gap-2">
+        <span>🚫</span>
+        <span>{{ currentLang === 'ar' ? 'المطعم مغلق حالياً - لا نستقبل طلبات جديدة' : 'Store is currently closed - No new orders' }}</span>
+      </div>
     </header>
 
     <div :style="{ height: (showSearch ? (settings.banner_active ? 230 : 198) : (settings.banner_active ? 155 : 125)) + 'px' }" class="transition-all duration-300"></div>
@@ -82,7 +90,8 @@
                 <div class="relative w-52 h-52 md:w-64 md:h-64 mb-4">
                   <div class="absolute inset-0 rounded-full bg-white/25 blur-3xl animate-pulse"></div>
                   <div class="relative w-full h-full rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center text-7xl md:text-8xl shadow-2xl transform hover:scale-105 transition-transform duration-500 border-4 border-white/20 overflow-hidden">
-                    <img v-if="slide.image" :src="slide.image" class="w-full h-full object-cover">
+                    <!-- ✅ Slider Image: Lazy loading যুক্ত করা হয়েছে -->
+                    <img v-if="slide.image" :src="slide.image" class="w-full h-full object-cover" loading="lazy" alt="Slider Image">
                     <span v-else>🍽️</span>
                   </div>
                 </div>
@@ -95,9 +104,9 @@
                   </p>
                 </div>
                 <div class="flex gap-4 z-30 mb-16">
-                  <button v-if="slide.button_link" @click="$router.push(slide.button_link)" 
+                  <button @click="handleSliderClick(slide)" 
                           class="px-7 py-2.5 bg-white text-gray-800 rounded-full font-bold hover:bg-gray-100 transition-all shadow-lg flex items-center gap-2 active:scale-95 text-sm">
-                    <span>{{ slide.button_text_ar || slide.button_text || 'اطلب الآن' }}</span>
+                    <span>{{ slide.button_text_ar || slide.button_text || (currentLang === 'ar' ? 'اطلب الآن' : 'Order Now') }}</span>
                   </button>
                 </div>
               </div>
@@ -141,13 +150,13 @@
               </svg>
             </button>
             <div class="w-full h-full rounded-full bg-white shadow-md border-2 border-gray-100 flex items-center justify-center text-4xl overflow-hidden group-hover:border-green-500 group-hover:shadow-lg transition-all duration-300">
-              <img v-if="item.image" :src="item.image" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+              <img v-if="item.image" :src="item.image" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" alt="Wishlist Item">
               <span v-else class="group-hover:scale-110 transition-transform duration-300">🍔</span>
             </div>
           </div>
 
           <h4 class="text-xs font-bold text-gray-800 text-center truncate w-full px-1">{{ item.name }}</h4>
-          <p class="text-xs text-green-600 font-bold mt-0.5">{{ item.price }} ر.স</p>
+          <p class="text-xs text-green-600 font-bold mt-0.5">{{ item.price }} ر.س</p>
           <button @click.stop="addToCart(item)" 
                   class="mt-2 w-7 h-7 bg-green-600 text-white rounded-full flex items-center justify-center shadow-sm hover:bg-green-700 active:scale-90 transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -159,6 +168,9 @@
     <section :class="showSearch ? 'top-[198px]' : 'top-[125px]'" 
              class="sticky z-40 bg-gray-50/95 backdrop-blur-sm py-3 px-4 border-b border-gray-100"
              style="transform: translateZ(0); -webkit-transform: translateZ(0); backface-visibility: hidden;">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-bold text-gray-800">{{ t('categories') }}</h3>
+      </div>
       <div class="flex overflow-x-auto gap-2 scrollbar-hide">
         <button @click="selectedCategory = 'all'"
                 :class="selectedCategory === 'all' ? 'bg-green-600 text-white shadow-md scale-105' : 'bg-white text-gray-600 border border-gray-200'"
@@ -170,9 +182,9 @@
                 @click="selectedCategory = cat.id"
                 :class="selectedCategory === cat.id ? 'bg-green-600 text-white shadow-md scale-105' : 'bg-white text-gray-600 border border-gray-200'"
                 class="snap-center shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-xl transition-all">
-          <img v-if="cat.image" :src="cat.image" class="w-6 h-6 object-cover rounded-full mb-0.5">
+          <img v-if="cat.image" :src="cat.image" loading="lazy" class="w-6 h-6 object-cover rounded-full mb-0.5" alt="Category Icon">
           <span v-else class="text-xl mb-0.5">{{ cat.icon }}</span>
-          <span class="text-[10px] font-bold">{{ cat.name_ar }}</span>
+          <span class="text-[10px] font-bold">{{ cat.name }}</span>
         </button>
       </div>
     </section>
@@ -180,9 +192,9 @@
     <section class="px-4 py-4">
       <div class="flex justify-between items-center mb-4">
         <h3 class="text-lg font-bold text-gray-800">
-          {{ searchQuery ? 'نتائج البحث' : (selectedCategory === 'all' ? 'جميع الأصناف' : categories.find(c => c.id === selectedCategory)?.name_ar || 'الأصناف') }}
+          {{ searchQuery ? t('search_results') : (selectedCategory === 'all' ? t('all_items') : categories.find(c => c.id === selectedCategory)?.name || t('categories')) }}
         </h3>
-        <span class="text-xs text-gray-500">{{ filteredProducts.length }} منتج</span>
+        <span class="text-xs text-gray-500">{{ filteredProducts.length }} {{ t('items') }}</span>
       </div>
 
       <div v-if="loading" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -223,11 +235,19 @@
                     </div>
                     <span class="text-white px-3 py-1 rounded-lg font-black text-xs shadow-2xl uppercase tracking-wider">{{ t('out_of_stock') }}</span>
                   </div>
-                  <img v-if="product.primary_image" :src="product.primary_image" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" :class="!product.in_stock ? 'grayscale opacity-50' : ''" loading="lazy">
+                  
+                  <!-- ✅ Layout Section: Image Logic Updated -->
+                  <div v-if="product.primary_image || (product.images && product.images.length > 0)" class="w-full h-full">
+                    <img :src="product.primary_image || product.images[0]" 
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
+                         :class="!product.in_stock ? 'grayscale opacity-50' : ''" 
+                         loading="lazy" 
+                         alt="Product Image">
+                  </div>
                   <div v-else class="w-full h-full flex items-center justify-center text-4xl bg-gray-50 group-hover:scale-105 transition-transform duration-300">🍔</div>
                 </div>
 
-                <h4 class="font-bold text-sm text-gray-800 mb-1 truncate">{{ product.name_ar }}</h4>
+                <h4 class="font-bold text-sm text-gray-800 mb-1 truncate">{{ product.name }}</h4>
                 <div class="flex justify-between items-center mt-1">
                   <span class="text-green-600 font-bold text-sm">{{ product.sale_price || product.regular_price }} ر.س</span>
                   <button @click.stop="product.in_stock && addToCart(product, $event)" 
@@ -269,11 +289,19 @@
                       class="absolute bottom-2 left-2 w-8 h-8 text-white rounded-full flex items-center justify-center transition-all z-10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
               </button>
-              <img v-if="product.primary_image" :src="product.primary_image" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" :class="!product.in_stock ? 'grayscale opacity-50' : ''">
+
+              <!-- ✅ Default Grid Section: Image Logic Updated -->
+              <div v-if="product.primary_image || (product.images && product.images.length > 0)" class="w-full h-full">
+                <img :src="product.primary_image || product.images[0]" 
+                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
+                     :class="!product.in_stock ? 'grayscale opacity-50' : ''" 
+                     loading="lazy" 
+                     alt="Product Image">
+              </div>
               <div v-else class="w-full h-full flex items-center justify-center text-4xl bg-gray-50 group-hover:scale-105 transition-transform duration-300">🍔</div>
             </div>
 
-            <h4 class="font-bold text-sm text-gray-800 mb-1 truncate">{{ product.name_ar }}</h4>
+            <h4 class="font-bold text-sm text-gray-800 mb-1 truncate">{{ product.name }}</h4>
             <div class="flex items-center gap-1 mb-2">
               <span class="text-yellow-400 text-xs">⭐</span>
               <span class="text-xs text-gray-500">{{ product.rating || '4.8' }}</span>
@@ -316,13 +344,13 @@
             <span class="text-2xl">🎁</span>
           </div>
           <div class="relative h-32 bg-gray-100 rounded-xl mb-3 overflow-hidden">
-            <div v-if="combo.type === 'image'" class="w-full h-full flex items-center justify-center text-5xl bg-gray-50">{{ combo.emoji }}</div>
-            <video v-else-if="combo.type === 'video'" :src="combo.mediaUrl" controls class="w-full h-full object-cover"></video>
+            <img v-if="combo.image" :src="combo.image" class="w-full h-full object-cover" loading="lazy" alt="Combo Image">
+            <div v-else class="w-full h-full flex items-center justify-center text-5xl bg-gray-50">🎁</div>
           </div>
           <h4 class="font-bold text-sm mb-1">{{ combo.name_ar }}</h4>
           <p class="text-xs text-gray-500 mb-3 line-clamp-2">{{ combo.description_ar }}</p>
           <div class="flex justify-between items-center">
-            <span class="text-green-600 font-bold text-sm">{{ combo.price }} ر.س</span>
+            <span class="text-green-600 font-bold text-sm">{{ combo.combo_price }} ر.س</span>
             <button class="text-xs bg-green-600 text-white px-3 py-1.5 rounded-lg font-bold" @click="addToCart(combo, null)">اطلب الآن</button>
           </div>
         </div>
@@ -334,6 +362,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useAppData } from '@/composables/useAppData'
@@ -369,7 +398,11 @@ const filteredProducts = computed(() => {
   if (selectedCategory.value !== 'all') result = result.filter(p => p.category_id === selectedCategory.value)
   if (searchQuery.value.trim()) {
     const query = searchQuery.value.trim().toLowerCase()
-    result = result.filter(p => p.name_ar.toLowerCase().includes(query))
+    result = result.filter(p => 
+      (p.name_ar && p.name_ar.toLowerCase().includes(query)) || 
+      (p.name_en && p.name_en.toLowerCase().includes(query)) ||
+      (p.name && p.name.toLowerCase().includes(query))
+    )
   }
   return result
 })
@@ -404,7 +437,23 @@ const detectLocation = () => {
 }
 
 const addToCart = (product, event) => {
-  cart.addItem({ id: product.id, name: product.name_ar, price: product.sale_price || product.regular_price, image: null, quantity: 1 })
+  if (settings.value.store_status === 'closed') {
+    alert(currentLang.value === 'ar' ? 'المطعم مغلق حالياً' : 'Store is closed')
+    return
+  }
+  const price = product.combo_price || product.sale_price || product.regular_price || 0
+  const name = product.name_ar || product.name || 'محصول'
+  const image = product.image || product.primary_image || null
+  
+  cart.addItem({ 
+    id: product.id, 
+    name: name, 
+    price: price, 
+    image: image, 
+    quantity: 1,
+    type: product.combo_price ? 'combo' : 'product'
+  })
+  
   if (event) createFlyingAnimation(event.target)
   if (navigator.vibrate) navigator.vibrate(30)
 }
@@ -425,6 +474,26 @@ const createFlyingAnimation = (from) => {
 }
 
 const quickAdd = (id) => { const p = products.value.find(x => x.id === id); if (p) addToCart(p, null) }
+const router = useRouter()
+const handleSliderClick = (slide) => {
+  if (!slide.link_type || slide.link_type === 'none') return
+
+  if (slide.link_type === 'product' && slide.link_id) {
+    router.push(`/product/${slide.link_id}`)
+  } else if (slide.link_type === 'category' && slide.link_id) {
+    selectedCategory.value = Number(slide.link_id)
+    // Scroll to products section
+    const el = document.querySelector('.sticky.z-40')
+    if (el) el.scrollIntoView({ behavior: 'smooth' })
+  } else if (slide.link_type === 'external' && slide.button_link) {
+    if (slide.button_link.startsWith('http')) {
+      window.open(slide.button_link, '_blank')
+    } else {
+      router.push(slide.button_link)
+    }
+  }
+}
+
 const prevSlide = () => { currentSlide.value = currentSlide.value === 0 ? activeSliders.value.length - 1 : currentSlide.value - 1 }
 const nextSlide = () => { currentSlide.value = (currentSlide.value + 1) % activeSliders.value.length }
 

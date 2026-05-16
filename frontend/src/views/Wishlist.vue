@@ -23,7 +23,7 @@
         </button>
 
         <div class="h-32 bg-gray-50 rounded-xl mb-3 overflow-hidden cursor-pointer" @click="$router.push(`/product/${item.id}`)">
-          <img v-if="item.image" :src="item.image" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+          <img v-if="item.image" :src="item.image" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
           <div v-else class="w-full h-full flex items-center justify-center text-4xl">🍔</div>
         </div>
 

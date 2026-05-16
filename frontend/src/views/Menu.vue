@@ -19,8 +19,8 @@
                 @click="selectedCategory = cat.id"
                 :class="selectedCategory === cat.id ? 'bg-green-600 text-white shadow-md scale-105' : 'bg-white text-gray-600 border border-gray-200'"
                 class="snap-center shrink-0 flex items-center gap-2 px-4 py-2 rounded-full transition-all text-sm font-bold whitespace-nowrap">
-          <img v-if="cat.image" :src="cat.image" class="w-4 h-4 object-cover rounded-full">
-          <span v-else>{{ cat.icon }}</span> {{ cat.name_ar }}
+          <img v-if="cat.image" :src="cat.image" loading="lazy" class="w-4 h-4 object-cover rounded-full">
+          <span v-else>{{ cat.icon }}</span> {{ cat.name }}
         </button>
       </div>
     </section>
@@ -50,14 +50,14 @@
             <span v-if="product.sale_price" class="absolute top-1 left-1 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md z-10">
               خصم
             </span>
-            <img v-if="product.primary_image" :src="product.primary_image" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+            <img v-if="product.primary_image" :src="product.primary_image" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
             <div v-else class="w-full h-full flex items-center justify-center text-4xl bg-gray-50 group-hover:scale-110 transition-transform duration-300">🍔</div>
           </div>
 
           <!-- Product Info -->
           <div class="flex-1 flex flex-col justify-between h-20 py-1">
             <div>
-              <h3 class="font-bold text-gray-800 text-base leading-tight mb-1 group-hover:text-green-600 transition-colors">{{ product.name_ar }}</h3>
+              <h3 class="font-bold text-gray-800 text-base leading-tight mb-1 group-hover:text-green-600 transition-colors">{{ product.name }}</h3>
               <div class="flex items-center gap-2 text-xs text-gray-500 mb-2">
                 <span class="flex items-center gap-1"><span class="text-yellow-400">⭐</span> {{ product.rating }}</span>
                 <span class="text-gray-300">|</span>
@@ -125,7 +125,7 @@ const toggleFavorite = (id) => {
     if (product) {
       saved.push({ 
         id: product.id, 
-        name: product.name_ar, 
+        name: product.name, 
         price: product.sale_price || product.regular_price, 
         rating: product.rating,
         image: null
@@ -140,7 +140,7 @@ const toggleFavorite = (id) => {
 const addToCart = (product, event) => {
   cart.addItem({
     id: product.id,
-    name: product.name_ar,
+    name: product.name,
     price: product.sale_price || product.regular_price,
     image: null,
     quantity: 1

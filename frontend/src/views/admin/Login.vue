@@ -4,10 +4,11 @@
       
       <!-- Logo / Header -->
       <div class="text-center mb-8">
-        <div class="w-16 h-16 bg-green-600 rounded-xl mx-auto flex items-center justify-center mb-4">
-          <span class="text-3xl">👨‍</span>
+        <div class="w-16 h-16 bg-white rounded-xl mx-auto flex items-center justify-center mb-4 overflow-hidden shadow-md border border-gray-100">
+          <img v-if="settings?.logo" :src="settings.logo" class="w-full h-full object-contain">
+          <span v-else class="text-3xl">👨‍🍳</span>
         </div>
-        <h1 class="text-2xl font-bold text-gray-800">Admin Login</h1>
+        <h1 class="text-2xl font-bold text-gray-800">{{ settings?.site_name || 'Admin Login' }}</h1>
         <p class="text-sm text-gray-500 mt-2">Enter your credentials to access the panel</p>
       </div>
 
@@ -51,11 +52,6 @@
           Sign In
         </button>
       </form>
-
-      <!-- Demo Credentials Hint -->
-      <div class="mt-6 text-center text-xs text-gray-400">
-        Demo: admin@restaurant.com / admin123
-      </div>
     </div>
   </div>
 </template>
@@ -64,9 +60,11 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useAppData } from '@/composables/useAppData'
 
 const router = useRouter()
 const auth = useAuthStore()
+const { settings } = useAppData()
 
 const form = ref({
   email: '',
@@ -74,13 +72,21 @@ const form = ref({
 })
 const errorMessage = ref('')
 
-const handleLogin = () => {
-  const result = auth.login(form.value.email, form.value.password)
+const loading = ref(false)
+
+const handleLogin = async () => {
+  loading.value = true
+  errorMessage.value = ''
   
-  if (result.success) {
-    router.push('/admin')
-  } else {
-    errorMessage.value = result.message
+  try {
+    const result = await auth.login(form.value.email, form.value.password)
+    if (result.success) {
+      router.push('/admin')
+    } else {
+      errorMessage.value = result.message
+    }
+  } finally {
+    loading.value = false
   }
 }
 </script>

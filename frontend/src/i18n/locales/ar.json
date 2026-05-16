@@ -14,7 +14,11 @@
         "out_of_stock": "نفذت الكمية",
         "total": "الإجمالي",
         "delivery_to": "التوصيل إلى",
-        "change": "تغيير"
+        "change": "تغيير",
+        "categories": "التصنيفات",
+        "items": "منتج",
+        "search_results": "نتائج البحث",
+        "all_items": "جميع الأصناف"
     },
     "home": {
         "title": "مطعمنا",
@@ -53,6 +57,12 @@
         "logout": "تسجيل الخروج",
         "adminPanel": "لوحة الإدارة",
         "restaurantManager": "مدير المطعم",
-        "viewSite": "عرض الموقع"
+        "viewSite": "عرض الموقع",
+        "markAllRead": "تعيين الكل كمقروء",
+        "clearHistory": "مسح السجل بالكامل",
+        "noNotifications": "لا توجد إشعارات بعد",
+        "draftFound": "تم العثور على مسودة غير محفوظة! هل تريد استعادتها؟",
+        "restore": "استعادة",
+        "discard": "تجاهل"
     }
 }

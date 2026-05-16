@@ -100,7 +100,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useAppData } from '@/composables/useAppData'
 
-const { notificationTemplates } = useAppData()
+const { api, notificationTemplates } = useAppData()
 
 const templates = reactive({
   order_accepted: { title: '', body: '' },
@@ -142,17 +142,30 @@ const saveTemplates = () => {
   setTimeout(() => { saved.value = false }, 2000)
 }
 
-const sendCustomNotif = () => {
-  sentLog.value.unshift({
-    title: customNotif.title,
-    time: new Date().toLocaleTimeString(),
-    target: customNotif.target,
-  })
-  savedMsg.value = 'Notification sent (demo)!'
-  saved.value = true
-  setTimeout(() => { saved.value = false }, 2000)
-  customNotif.title = ''
-  customNotif.body = ''
+const sendCustomNotif = async () => {
+  try {
+    const res = await api.post('/admin/notifications/send-custom', {
+      title: customNotif.title,
+      body: customNotif.body,
+      target: customNotif.target,
+    })
+    
+    sentLog.value.unshift({
+      title: customNotif.title,
+      time: new Date().toLocaleTimeString(),
+      target: customNotif.target,
+    })
+    
+    savedMsg.value = res.data.message
+    saved.value = true
+    setTimeout(() => { saved.value = false }, 3000)
+    
+    customNotif.title = ''
+    customNotif.body = ''
+  } catch (e) {
+    console.error('Failed to send notification:', e)
+    alert('Failed to send notification. Check logs.')
+  }
 }
 </script>
 

@@ -10,23 +10,38 @@ class PromoCodeController extends Controller
 {
     public function index()
     {
-        return response()->json(Coupon::all());
+        return \Illuminate\Support\Facades\Cache::remember('coupons_index', 3600, function () {
+            return Coupon::all();
+        });
     }
     public function show($id)
     {
-        return response()->json(Coupon::findOrFail($id));
+        return \Illuminate\Support\Facades\Cache::remember("coupon_{$id}", 600, function () use ($id) {
+            return Coupon::findOrFail($id);
+        });
     }
 
     public function update(Request $request, $id)
     {
         $coupon = Coupon::findOrFail($id);
         $coupon->update($request->all());
+
+        // ✅ Log Admin Notification
+        \App\Models\AdminNotification::log(
+            'system',
+            'Promo Code Updated',
+            'Promo Code: ' . $coupon->code . ' was modified.',
+            '/admin/promo-codes'
+        );
+
+        \Illuminate\Support\Facades\Cache::flush();
         return response()->json($coupon);
     }
 
     public function destroy($id)
     {
         Coupon::findOrFail($id)->delete();
+        \Illuminate\Support\Facades\Cache::flush();
         return response()->json(['message' => 'Coupon deleted']);
     }
 
@@ -70,6 +85,16 @@ class PromoCodeController extends Controller
             'is_active'  => $request->boolean('is_active', true),
             'used_count' => 0,
         ]);
+
+        // ✅ Log Admin Notification
+        \App\Models\AdminNotification::log(
+            'system',
+            'New Promo Code Created',
+            'Promo Code: ' . $coupon->code . ' was added.',
+            '/admin/promo-codes'
+        );
+
+        \Illuminate\Support\Facades\Cache::flush();
         return response()->json($coupon, 201);
     }
 }

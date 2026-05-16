@@ -18,13 +18,29 @@
 
     <!-- Categories Grid -->
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-      <div v-for="(cat, idx) in categories" :key="cat.id"
+      <!-- Skeleton Loading -->
+      <template v-if="!loaded && categories.length === 0">
+        <div v-for="i in 5" :key="i" class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          <Skeleton width="100%" height="200px" className="aspect-square rounded-none"/>
+          <div class="p-3 space-y-2">
+            <Skeleton width="80%"/>
+            <Skeleton width="40%" className="ml-auto"/>
+          </div>
+          <div class="flex border-t border-gray-100 p-2 gap-2">
+            <Skeleton width="30%" height="1.5rem"/>
+            <Skeleton width="30%" height="1.5rem"/>
+            <Skeleton width="30%" height="1.5rem"/>
+          </div>
+        </div>
+      </template>
+
+      <div v-else v-for="(cat, idx) in categories" :key="cat.id"
            class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden group transition hover:shadow-md"
            :class="!cat.is_active ? 'opacity-50' : ''">
 
         <!-- Image / Icon -->
         <div class="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden">
-          <img v-if="cat.image" :src="cat.image" class="w-full h-full object-cover">
+          <img v-if="cat.image" :src="cat.image" class="w-full h-full object-cover" loading="lazy">
           <span v-else class="text-5xl">{{ cat.icon || '🍽️' }}</span>
           <!-- Order badge -->
           <span class="absolute top-2 left-2 text-xs bg-white/90 text-gray-600 rounded-full px-2 py-0.5 font-bold shadow">#{{ idx + 1 }}</span>
@@ -131,8 +147,9 @@
 <script setup>
 import { ref } from 'vue'
 import { useAppData } from '@/composables/useAppData'
+import Skeleton from '@/components/Skeleton.vue'
 
-const { categories, addCategory, updateCategory, deleteCategory: removeCategory } = useAppData()
+const { categories, addCategory, updateCategory, deleteCategory: removeCategory, loaded } = useAppData()
 
 const showModal = ref(false)
 const isEditing = ref(false)

@@ -124,15 +124,44 @@
               </div>
             </div>
 
-            <!-- Button -->
-            <div class="grid grid-cols-2 gap-4">
-              <div>
-                <label class="field-label">Button Text</label>
-                <input v-model="form.button_text" type="text" class="field-input" placeholder="Order Now">
+            <!-- Button & Link Logic -->
+            <div class="space-y-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="field-label">Button Text</label>
+                  <input v-model="form.button_text" type="text" class="field-input" placeholder="Order Now">
+                </div>
+                <div>
+                  <label class="field-label">Link Action Type</label>
+                  <select v-model="form.link_type" class="field-input bg-white">
+                    <option value="none">No Action</option>
+                    <option value="product">Link to Product</option>
+                    <option value="category">Link to Category</option>
+                    <option value="external">External / Custom Link</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label class="field-label">Button Link</label>
-                <input v-model="form.button_link" type="text" class="field-input" placeholder="/product/1">
+
+              <!-- Conditional Selection based on Link Type -->
+              <div v-if="form.link_type === 'product'">
+                <label class="field-label">Select Product</label>
+                <select v-model="form.link_id" class="field-input bg-white">
+                  <option value="">-- Choose Product --</option>
+                  <option v-for="p in products" :key="p.id" :value="p.id">{{ p.name_en }} ({{ p.regular_price }} SAR)</option>
+                </select>
+              </div>
+
+              <div v-if="form.link_type === 'category'">
+                <label class="field-label">Select Category</label>
+                <select v-model="form.link_id" class="field-input bg-white">
+                  <option value="">-- Choose Category --</option>
+                  <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name_en }}</option>
+                </select>
+              </div>
+
+              <div v-if="form.link_type === 'external'">
+                <label class="field-label">Custom Link (URL)</label>
+                <input v-model="form.button_link" type="text" class="field-input" placeholder="https://example.com or /promo">
               </div>
             </div>
 
@@ -193,7 +222,10 @@
 import { ref } from 'vue'
 import { useAppData } from '@/composables/useAppData'
 
-const { sliders, addSlider, updateSlider, deleteSlider: removeSlider } = useAppData()
+const { 
+  sliders, products, categories, 
+  addSlider, updateSlider, deleteSlider: removeSlider 
+} = useAppData()
 
 const showModal = ref(false)
 const isEditing = ref(false)
@@ -211,7 +243,8 @@ const gradients = [
 
 const emptyForm = () => ({
   image: null, title_en: '', title_ar: '', description_en: '', description_ar: '',
-  button_text: 'Order Now', button_link: '/', bg_gradient: gradients[0].value, is_active: true,
+  button_text: 'Order Now', button_link: '/', link_type: 'none', link_id: null,
+  bg_gradient: gradients[0].value, is_active: true,
 })
 
 const form = ref(emptyForm())

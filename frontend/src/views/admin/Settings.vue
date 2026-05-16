@@ -29,6 +29,18 @@
     <div v-if="activeTab === 'identity'" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
         <h3 class="font-semibold text-gray-800 border-b pb-3">🏪 Restaurant Identity</h3>
+        
+        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
+          <div>
+            <p class="text-sm font-bold text-gray-700">Store Status</p>
+            <p class="text-xs text-gray-500">Enable/disable new orders</p>
+          </div>
+          <button @click="form.store_status = (form.store_status === 'open' ? 'closed' : 'open')"
+                  :class="form.store_status === 'open' ? 'bg-green-600' : 'bg-red-500'"
+                  class="px-4 py-2 rounded-lg text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2">
+            {{ form.store_status === 'open' ? '🟢 OPEN' : '🔴 CLOSED' }}
+          </button>
+        </div>
 
         <div>
           <label class="field-label">Site / Restaurant Name</label>
@@ -462,6 +474,7 @@ const form = reactive({
   firebase_project_id: '',
   firebase_sender_id: '',
   firebase_app_id: '',
+  store_status: 'open',
 })
 
 // --- 📍 Leaflet Map Logic ---
@@ -580,15 +593,15 @@ const handleFaviconUpload = (e) => {
 }
 
 const saveSettings = async () => {
-  try {
-    await updateSettings({ ...form })
-    Object.assign(settings.value, form)
-    saved.value = true
-    setTimeout(() => { saved.value = false }, 2500)
-  } catch (e) {
-    console.error('Settings save error:', e)
-    alert('Failed to save settings to server.')
-  }
+    try {
+        await updateSettings({ ...form })
+        Object.assign(settings.value, form)
+        saved.value = true
+        setTimeout(() => { saved.value = false }, 2500)
+    } catch (e) {
+        console.error('Settings save error:', e)
+        alert('Failed to save settings to server.')
+    }
 }
 </script>
 

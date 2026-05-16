@@ -37,7 +37,7 @@
         <!-- Image -->
         <div class="w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center text-3xl flex-shrink-0 relative overflow-hidden">
           <span v-if="item.image">
-            <img :src="item.image" class="w-full h-full object-cover" />
+            <img :src="item.image" loading="lazy" class="w-full h-full object-cover" />
           </span>
           <span v-else>🍔</span>
         </div>

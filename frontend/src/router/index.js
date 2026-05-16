@@ -34,11 +34,6 @@ const routes = [
         component: () => import('@/views/OrderSuccess.vue')
     },
     {
-      path: '/wishlist',
-      name: 'Wishlist',
-      component: () => import('../views/Wishlist.vue')
-    },
-    {
         path: '/orders',
         name: 'Orders',
         component: () => import('@/views/Orders.vue')
@@ -111,7 +106,8 @@ const router = createRouter({
 
 // --- Navigation Guard ---
 router.beforeEach((to, from, next) => {
-    const isLoggedIn = localStorage.getItem('isAdminLoggedIn') === 'true'
+    const token = localStorage.getItem('token')
+    const isLoggedIn = !!token
 
     if (to.matched.some(record => record.meta.requiresAuth)) {
         if (!isLoggedIn) {

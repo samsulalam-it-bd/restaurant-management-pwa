@@ -39,7 +39,10 @@
       <div class="overflow-y-auto p-4 space-y-4 flex-1">
         <div v-for="item in cart.items" :key="item.id" class="bg-white border border-gray-100 rounded-xl p-3 shadow-sm">
           <div class="flex gap-3">
-            <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center text-2xl">🍔</div>
+            <div class="w-16 h-16 bg-gray-50 rounded-lg flex items-center justify-center overflow-hidden border border-gray-100 flex-shrink-0">
+              <img v-if="item.image" :src="item.image" class="w-full h-full object-cover">
+              <span v-else class="text-2xl">🍔</span>
+            </div>
             <div class="flex-1">
               <h4 class="font-bold text-sm">{{ item.name }}</h4>
               <p class="text-green-600 font-bold text-sm mt-1">{{ (item.price * item.quantity).toFixed(2) }} ر.س</p>

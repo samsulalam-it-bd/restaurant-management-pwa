@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useAppData } from './useAppData'
 
 const appliedCoupon = ref(null)
@@ -7,7 +7,16 @@ const status = ref({ type: '', message: '' })
 // Initialize from localStorage on first load
 try {
     const saved = localStorage.getItem('applied_coupon')
-    if (saved) appliedCoupon.value = JSON.parse(saved)
+    if (saved) {
+        appliedCoupon.value = JSON.parse(saved)
+    } else {
+        // Fallback: Check if there's a pending PWA install coupon
+        const pwaCode = localStorage.getItem('pwa_install_coupon')
+        if (pwaCode) {
+            // We can't fully validate here yet because useAppData hasn't run inside the script top-level
+            // But we can set a flag or handle it inside the export function
+        }
+    }
 } catch {}
 
 export function useCoupon() {
@@ -118,6 +127,15 @@ export function useCoupon() {
         }
         return { type: 'success', message: `تم تطبيق خصم ${discount}${type === 'percent' ? '%' : ' ر.س'}` }
     }
+
+    // ── Auto Apply PWA Coupon ──
+    watch(settings, (newSettings) => {
+        const pwaCode = localStorage.getItem('pwa_install_coupon')
+        if (pwaCode && !appliedCoupon.value && newSettings?.pwa_install_coupon) {
+            applyCoupon(pwaCode)
+            localStorage.removeItem('pwa_install_coupon') 
+        }
+    }, { immediate: true })
 
     return { appliedCoupon, status, applyCoupon, removeCoupon, calculateDiscount, getDiscountStatus }
 }

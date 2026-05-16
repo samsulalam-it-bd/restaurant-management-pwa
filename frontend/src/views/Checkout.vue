@@ -29,7 +29,10 @@
 
         <div class="space-y-3">
           <div v-for="item in cart.items" :key="item.id" class="flex items-center gap-3 bg-gray-50 rounded-xl p-3 border border-gray-100">
-            <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center text-2xl flex-shrink-0">🍔</div>
+            <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center overflow-hidden border border-gray-100 flex-shrink-0">
+              <img v-if="item.image" :src="item.image" class="w-full h-full object-cover">
+              <span v-else class="text-2xl">🍔</span>
+            </div>
             <div class="flex-1 min-w-0">
               <h4 class="font-bold text-sm text-gray-800 truncate">{{ item.name }}</h4>
               <p class="text-xs text-gray-500 mt-1">الكمية: {{ item.quantity }}</p>
@@ -634,6 +637,10 @@ const scrollToFirstError = () => {
 
 // ✅ Main button handler
 const handleSendOrder = () => {
+  if (settings.value?.store_status === 'closed') {
+    alert(currentLang.value === 'ar' ? 'المطعم مغلق حالياً، لا يمكن استقبال طلبات جديدة' : 'Store is currently closed, cannot accept new orders')
+    return
+  }
   if (!validateForm()) {
     scrollToFirstError()
     return
@@ -679,15 +686,18 @@ const processOnlinePayment = async () => {
       vat_amount: cart.vat,
       delivery_fee: cart.deliveryFee,
       discount_amount: discountAmount.value,
-      status: 'confirmed', 
+      status: 'confirmed',
       payment_method: paymentMethod.value,
       payment_status: 'paid',
-      items: cart.items.map(item => ({ 
-        product_id: item.productId || item.id, 
-        name: item.name, 
-        quantity: item.quantity, 
+      // ✅ BUG-01 FIX: Include type (product/combo) and subtotal — backend requires these to save order items correctly
+      items: cart.items.map(item => ({
+        product_id: item.type === 'combo' ? null : (item.productId || item.id),
+        combo_id: item.type === 'combo' ? (item.productId || item.id) : null,
+        type: item.type || 'product',
+        name: item.name,
+        quantity: item.quantity,
         price: item.price,
-        subtotal: item.price * item.quantity
+        subtotal: parseFloat((item.price * item.quantity).toFixed(2))
       })),
       map_link: userLocation.value?.mapLink || '',
       points_redeemed: isRedeemingPoints.value ? pointsToRedeem.value : 0,
@@ -695,22 +705,23 @@ const processOnlinePayment = async () => {
     }
 
     const result = await addOrder(newOrder)
-    
-    // Save locally for User Dashboard
+
+    // Save locally for User Dashboard and persistent session
+    if (contact.value.phone) localStorage.setItem('customer_phone', contact.value.phone)
+    localStorage.setItem('customer_name', contact.value.name)
+
     const savedOrders = JSON.parse(localStorage.getItem('my_orders') || '[]')
     savedOrders.unshift(result?.order || { ...newOrder, id: Date.now(), created_at: new Date().toISOString() })
     localStorage.setItem('my_orders', JSON.stringify(savedOrders.slice(0, 20)))
 
     cart.clearCart()
     showPaymentModal.value = false
-    
-    // Smooth transition to success
-    setTimeout(() => {
-      router.push('/order-success')
-    }, 500)
+
+    setTimeout(() => { router.push('/order-success') }, 500)
   } catch (e) {
     console.error('Online payment order failed:', e)
-    alert('تعذر إكمال العملية، يرجى المحاولة مرة أخرى أو اختيار الدفع عند الاستلام')
+    const errorMsg = e.response?.data?.message || 'تعذر إكمال العملية، يرجى المحاولة مرة أخرى أو اختيار الدفع عند الاستلام'
+    alert(`❌ خطأ: ${errorMsg}`)
   } finally {
     paymentProcessing.value = false
   }
@@ -747,43 +758,67 @@ const sendOrderToWhatsApp = async () => {
   
   message += `الضريبة (${settings.value?.tax_percentage || 15}٪): ${cart.vat.toFixed(2)} ر.س\nالتوصيل: ${cart.deliveryFee === 0 ? 'مجاني' : cart.deliveryFee.toFixed(2) + ' ر.س'}\n*🎯 الإجمالي: ${finalTotal.value.toFixed(2)} ر.س*\n\n*💵 الدفع:* الدفع عند الاستلام`
 
-  // ✅ Add order using useAppData to sync with Admin Panel
-  try {
-    const newOrder = {
-      customer_name: contact.value.name,
-      customer_phone: contact.value.phone,
-      delivery_address: userLocation.value ? userLocation.value.address : `${address.value.district} - ${address.value.street}`,
-      total_amount: finalTotal.value,
-      status: 'pending',
-      items: cart.items.map(item => ({ product_id: item.productId || item.id, name: item.name, quantity: item.quantity, price: item.price })),
-      map_link: userLocation.value?.mapLink || '',
-      points_redeemed: isRedeemingPoints.value ? pointsToRedeem.value : 0,
-      subtotal: cart.subtotal,
-      vat_amount: cart.vat,
-      delivery_fee: cart.deliveryFee,
-      discount_amount: discountAmount.value,
-    }
+  // ✅ BUG-01 FIX: Build correct item structure with type and all required fields
+  const buildOrderItems = () => cart.items.map(item => ({
+    product_id: item.type === 'combo' ? null : (item.productId || item.id),
+    combo_id: item.type === 'combo' ? (item.productId || item.id) : null,
+    type: item.type || 'product',
+    name: item.name,
+    quantity: item.quantity,
+    price: item.price,
+    subtotal: parseFloat((item.price * item.quantity).toFixed(2))
+  }))
 
+  const newOrder = {
+    customer_name: contact.value.name,
+    customer_phone: contact.value.phone || null,
+    delivery_address: userLocation.value ? userLocation.value.address : `${address.value.district} - ${address.value.street}`,
+    delivery_lat: userLocation.value?.lat || null,
+    delivery_lng: userLocation.value?.lng || null,
+    map_link: userLocation.value?.mapLink || '',
+    total_amount: finalTotal.value,
+    subtotal: cart.subtotal,
+    vat_amount: cart.vat,
+    delivery_fee: cart.deliveryFee,
+    discount_amount: discountAmount.value,
+    coupon_code: appliedCoupon.value?.code || null,
+    status: 'pending',
+    payment_method: 'cod',
+    payment_status: 'pending',
+    special_notes: address.value.notes || '',
+    items: buildOrderItems(),
+    points_redeemed: isRedeemingPoints.value ? pointsToRedeem.value : 0,
+  }
+
+  // ✅ Always open WhatsApp first, THEN try to save to DB
+  const phoneNumber = settings.value?.whatsapp_number || '966575628565'
+  window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank')
+
+  // Save to DB (non-blocking — user already has WhatsApp open)
+  try {
     const result = await addOrder(newOrder)
 
-    // ✅ Also save to localStorage for /orders page
+    if (contact.value.phone) localStorage.setItem('customer_phone', contact.value.phone)
+    localStorage.setItem('customer_name', contact.value.name)
+
     const savedOrders = JSON.parse(localStorage.getItem('my_orders') || '[]')
-    savedOrders.unshift(result?.order || { ...newOrder, id: Date.now(), created_at: new Date().toISOString() })
+    const finalOrderObj = result?.order || { ...newOrder, id: Date.now(), order_number: 'LOCAL-' + Date.now(), created_at: new Date().toISOString() }
+    savedOrders.unshift(finalOrderObj)
     localStorage.setItem('my_orders', JSON.stringify(savedOrders.slice(0, 20)))
 
     cart.clearCart()
     loading.value = false
-
-    const phoneNumber = settings.value?.whatsapp_number || '966575628565'
-    window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank')
     setTimeout(() => router.push('/order-success'), 1000)
   } catch (e) {
-    console.error('Order submission failed:', e)
-    // Even on API error, still send WhatsApp and show success
-    cart.clearCart()
+    console.error('DB save failed (WhatsApp already sent):', e)
     loading.value = false
-    const phoneNumber = settings.value?.whatsapp_number || '966575628565'
-    window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank')
+    // Save locally as fallback so user can see their order
+    if (contact.value.phone) localStorage.setItem('customer_phone', contact.value.phone)
+    localStorage.setItem('customer_name', contact.value.name)
+    const savedOrders = JSON.parse(localStorage.getItem('my_orders') || '[]')
+    savedOrders.unshift({ ...newOrder, id: Date.now(), order_number: 'LOCAL-' + Date.now(), created_at: new Date().toISOString() })
+    localStorage.setItem('my_orders', JSON.stringify(savedOrders.slice(0, 20)))
+    cart.clearCart()
     setTimeout(() => router.push('/order-success'), 1000)
   }
 }

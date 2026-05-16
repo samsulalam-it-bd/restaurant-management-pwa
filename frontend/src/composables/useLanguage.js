@@ -24,14 +24,13 @@ export function useLanguage() {
     document.body.dir = dir
   }
 
-  // Initialize
+  // Initialize once
   const init = () => {
-    const saved = localStorage.getItem('app_lang') || 'ar'
-    i18n.global.locale.value = saved
-    applyDirection(saved)
+    if (i18n.global.locale.value !== currentLang.value) {
+      i18n.global.locale.value = currentLang.value
+      applyDirection(currentLang.value)
+    }
   }
-  
-  init()
 
   return { t, currentLang, setLang }
 }

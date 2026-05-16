@@ -21,7 +21,8 @@ class Order extends Model
         'subtotal', 'discount_amount', 'vat_amount', 'delivery_fee', 'total_amount',
         'payment_method', 'payment_status', 'status', 'coupon_code', 'special_notes',
         'whatsapp_sent', 'whatsapp_message_id', 'estimated_delivery_time', 'actual_delivery_time',
-        'points_earned', 'points_redeemed', 'points_discount', 'user_id', 'rider_id'
+        'points_earned', 'points_redeemed', 'points_discount', 'user_id', 'rider_id',
+        'map_link', // ✅ Fixed: was missing, causing silent data loss
     ];
     
     protected $casts = [

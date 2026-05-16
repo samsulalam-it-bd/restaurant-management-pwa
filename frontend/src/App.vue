@@ -9,6 +9,9 @@
     <!-- ✅ Floating Cart -->
     <FloatingCart />
 
+    <!-- ✅ Logo Loader -->
+    <LogoLoader />
+
     <!-- ✅ PWA Install Banner with coupon — user pages only -->
     <PWAInstallBanner v-if="showLayout" />
   </div>
@@ -22,6 +25,7 @@ import AppHeader from './components/layout/AppHeader.vue'
 import AppBottomNav from './components/layout/AppBottomNav.vue'
 import FloatingCart from './components/FloatingCart.vue'
 import PWAInstallBanner from './components/PWAInstallBanner.vue'
+import LogoLoader from './components/LogoLoader.vue'
 
 const route = useRoute()
 const { locale } = useI18n()

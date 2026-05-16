@@ -17,4 +17,18 @@ class Combo extends Model
         'regular_total' => 'decimal:2',
         'is_active' => 'boolean',
     ];
+
+    protected $appends = ['name', 'description'];
+
+    public function getNameAttribute()
+    {
+        $locale = app()->getLocale();
+        return $locale === 'en' ? ($this->name_en ?: $this->name_ar) : $this->name_ar;
+    }
+
+    public function getDescriptionAttribute()
+    {
+        $locale = app()->getLocale();
+        return $locale === 'en' ? ($this->description_en ?: $this->description_ar) : $this->description_ar;
+    }
 }
